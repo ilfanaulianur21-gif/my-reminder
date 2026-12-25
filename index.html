@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#101126">
+  <title>MY REMINDER</title>
+  <style>
+    :root{--bg:#0b0c1b;--panel:#15172c;--panel2:#1c1e38;--purple:#8b5cf6;--text:#f4f2ff;--muted:#9698b5;--border:#292b48;--green:#34d399;--red:#fb7185;--yellow:#fbbf24}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1100px;margin:auto;padding:22px 22px 105px}
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{display:flex;gap:12px;align-items:center}
+    .logo{width:45px;height:45px;display:grid;place-items:center;border-radius:15px;font-size:23px;background:linear-gradient(135deg,#a78bfa,#673bd1);box-shadow:0 5px 25px #7651d955}
+    .brand h2{margin:0;font-size:18px;letter-spacing:1px}.brand small{color:var(--muted);font-size:11px}.icon-btn{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:13px;padding:11px}
+    .welcome{margin-bottom:23px}.welcome h1{font-size:26px;margin:0 0 8px}.welcome p{color:var(--muted);margin:0;font-size:13px}
+    .hero{background:linear-gradient(120deg,#45308c,#27205b 55%,#22213e);padding:23px;border-radius:22px;margin-bottom:20px;position:relative;overflow:hidden}
+    .hero:after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:#a78bfa22;right:-60px;top:-65px}
+    .hero small{color:#d8ccff}.hero h2{font-size:25px;margin:10px 0}.hero p{font-size:12px;color:#d4cafa;margin:0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}.stat{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:15px 12px}
+    .stat .number{font-size:25px;font-weight:bold;margin-bottom:7px}.stat small{color:var(--muted);font-size:11px}
+    .section-head{display:flex;justify-content:space-between;align-items:center;margin:25px 0 14px;gap:10px}.section-head h3{margin:0;font-size:16px}.section-head button{color:#bba6ff;background:none;border:0;font-size:12px}
+    .task-list{display:grid;gap:11px}.task{display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:17px;background:var(--panel);border:1px solid var(--border)}
+    .task-check{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:2px solid #8b5cf6;background:transparent;color:white;padding:0;margin-top:2px}.task-check.done{background:var(--purple)}
+    .task-info{flex:1;min-width:0}.task-info h4{margin:0 0 7px;font-size:14px;overflow-wrap:anywhere}.task-info p{margin:0;color:var(--muted);font-size:11px;line-height:1.7}
+    .task.done .task-info h4{text-decoration:line-through;color:var(--muted)}.task-actions{display:flex;flex-direction:column;gap:7px}
+    .task-actions button{background:var(--panel2);border:0;color:#c5b6ff;border-radius:8px;padding:7px;font-size:12px}
+    .tag{display:inline-block;border-radius:20px;padding:4px 9px;font-size:10px;background:#7044c52b;color:#c7b5ff;margin:4px 3px 0 0}
+    .priority-tinggi{color:var(--red)}.priority-sedang{color:var(--yellow)}.priority-rendah{color:var(--green)}
+    .empty{padding:35px 15px;text-align:center;background:var(--panel);border:1px dashed var(--border);border-radius:17px;color:var(--muted);font-size:13px}
+    .primary{background:linear-gradient(135deg,#9a70ff,#7043d6);border:0;color:white;padding:13px 19px;border-radius:13px;font-weight:bold;box-shadow:0 6px 20px #8054ed35}.primary:disabled{opacity:.5;cursor:not-allowed}
+    .add-floating{position:fixed;bottom:83px;right:22px;z-index:10;width:57px;height:57px;border-radius:19px;background:linear-gradient(135deg,#a78bfa,#7043d6);color:white;border:0;font-size:30px;box-shadow:0 7px 25px #0008}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:9;background:#141529f5;backdrop-filter:blur(15px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:11px 4px calc(11px + env(safe-area-inset-bottom))}
+    .nav-item{background:none;border:0;color:var(--muted);font-size:10px;display:grid;gap:5px;justify-items:center;min-width:60px}.nav-item span{font-size:19px}.nav-item.active{color:#b89aff}
+    .page{display:none}.page.active{display:block}.search{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:13px;color:white;padding:14px;margin:12px 0;outline:none}
+    .modal{position:fixed;inset:0;z-index:30;background:#000a;display:none;align-items:flex-end;justify-content:center;padding:10px}.modal.show{display:flex}
+    .modal-box{background:#17182f;border:1px solid var(--border);border-radius:23px 23px 15px 15px;width:100%;max-width:550px;max-height:90vh;overflow-y:auto;padding:22px}
+    .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0}.close{background:var(--panel2);border:0;color:white;padding:9px 12px;border-radius:10px}
+    .field{margin-bottom:14px}.field label{display:block;font-size:12px;color:#c4c2df;margin-bottom:7px}
+    .field input,.field select,.field textarea{width:100%;padding:13px;background:#101126;border:1px solid var(--border);color:white;border-radius:11px;outline:none}
+    .field textarea{resize:vertical;min-height:75px}
+    .day-picker{position:relative}.day-picker summary{list-style:none;cursor:pointer;padding:13px;background:#101126;border:1px solid var(--border);border-radius:11px;color:white}.day-picker summary::-webkit-details-marker{display:none}.day-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;margin-top:7px;background:#101126;border:1px solid var(--border);border-radius:11px}.day-options label{display:flex;align-items:center;gap:7px;color:white;font-size:13px}.day-options input{width:auto}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--purple)}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-footer{display:flex;gap:10px;margin-top:20px}.modal-footer button{flex:1}
+    .secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:13px;padding:13px}
+    .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#30235a;border:1px solid #7356b7;color:white;border-radius:13px;padding:13px 18px;z-index:50;font-size:12px;opacity:0;pointer-events:none;transition:.25s;max-width:90%;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .calendar-box{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:15px}.calendar-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+    .calendar-title button{background:var(--panel2);color:white;border:0;padding:9px 13px;border-radius:9px}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:5px}
+    .calendar-grid div{min-height:39px;display:grid;place-items:center;font-size:12px;border-radius:10px}.calendar-grid .day-name{color:var(--muted);font-size:10px;min-height:28px}
+    .calendar-grid .has-task{background:#7044c544;color:#d6c7ff}.calendar-grid .today{background:var(--purple);color:white}.calendar-grid .selected{outline:2px solid white}
+    .email-info{padding:15px;background:var(--panel);border:1px solid var(--border);border-radius:15px;font-size:12px;color:var(--muted);overflow-wrap:anywhere;line-height:1.8}
+    .loading{text-align:center;padding:45px 10px;color:var(--muted)}
+    @media(min-width:700px){.app{padding-top:35px}.modal{align-items:center}.modal-box{border-radius:23px}.add-floating{bottom:30px;right:35px}.bottom-nav{max-width:500px;left:50%;transform:translateX(-50%);border:1px solid var(--border);border-radius:18px 18px 0 0}}
+    @media(max-width:390px){.stats{gap:7px}.stat{padding:12px 9px}.stat .number{font-size:21px}.welcome h1{font-size:23px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">◷</div><div><h2>MY REMINDER</h2><small>PERSONAL ACTIVITY MANAGER</small></div></div>
+    <button class="icon-btn" id="notificationBell" onclick="requestNotifications()" title="Aktifkan notifikasi">🔔</button>
+  </header>
+
+  <section id="dashboard" class="page active">
+    <div class="welcome"><h1 id="greeting">Halo!</h1><p id="todayText">Memuat tanggal...</p></div>
+    <div class="hero"><small>PERSONAL PLANNER</small><h2>Atur waktumu.<br>Jangan lewatkan agenda.</h2><p>Semua kegiatanmu dalam satu tempat.</p></div>
+    <div class="stats">
+      <div class="stat"><div class="number" id="totalCount">0</div><small>Total kegiatan</small></div>
+      <div class="stat"><div class="number" id="pendingCount">0</div><small>Belum selesai</small></div>
+      <div class="stat"><div class="number" id="doneCount">0</div><small>Selesai</small></div>
+    </div>
+    <div class="section-head"><h3>Agenda Hari Ini</h3><button onclick="showPage('all')">Lihat semua →</button></div>
+    <div class="task-list" id="todayTasks"><div class="loading">Memuat kegiatan...</div></div>
+    <div class="section-head"><h3>Kegiatan Mendatang</h3></div><div class="task-list" id="upcomingTasks"></div>
+  </section>
+
+  <section id="calendar" class="page">
+    <div class="section-head"><h3>Kalender Kegiatan</h3></div>
+    <div class="calendar-box">
+      <div class="calendar-title"><button onclick="changeMonth(-1)">‹</button><strong id="monthTitle"></strong><button onclick="changeMonth(1)">›</button></div>
+      <div class="calendar-grid" id="calendarGrid"></div>
+    </div>
+    <div class="section-head"><h3 id="selectedDateTitle">Agenda tanggal ini</h3></div><div class="task-list" id="calendarTasks"></div>
+  </section>
+
+  <section id="all" class="page">
+    <div class="section-head"><h3>Semua Kegiatan</h3></div>
+    <input class="search" id="searchInput" placeholder="Cari nama kegiatan..." oninput="renderAll()">
+    <div class="task-list" id="allTasks"></div>
+  </section>
+
+  <section id="history" class="page">
+    <div class="section-head"><h3>Riwayat Kegiatan</h3></div><div class="task-list" id="historyTasks"></div>
+  </section>
+
+  <section id="settings" class="page">
+    <div class="section-head"><h3>Pengaturan</h3></div>
+    <div class="email-info"><strong style="color:white">Akun pengingat</strong><p id="ownerEmail">Memuat akun...</p>Email ini digunakan untuk menerima pengingat otomatis.</div>
+    <div class="section-head"><h3>Jadwal Absensi MI</h3></div>
+    <div class="email-info">
+      <p>Atur pengingat absen datang dan pulang. Email berisi tautan untuk membuka halaman Jadwal & Presensi MI Miftahul Ulum Anggana.</p>
+      <div class="field"><label><input id="attendanceEnabled" type="checkbox" style="width:auto;margin-right:7px">Aktifkan pengingat absensi harian</label></div>
+      <div class="two-col">
+        <div class="field"><label>Jam absen datang</label><input id="clockIn" type="time" value="07:00"></div>
+        <div class="field"><label>Jam absen pulang</label><input id="clockOut" type="time" value="13:00"></div>
+      </div>
+      <div class="field"><label>Hari kerja</label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--text)">
+          <label><input class="attendance-day" type="checkbox" value="1" checked> Sen</label><label><input class="attendance-day" type="checkbox" value="2" checked> Sel</label><label><input class="attendance-day" type="checkbox" value="3" checked> Rab</label><label><input class="attendance-day" type="checkbox" value="4" checked> Kam</label><label><input class="attendance-day" type="checkbox" value="5" checked> Jum</label><label><input class="attendance-day" type="checkbox" value="6" checked> Sab</label><label><input class="attendance-day" type="checkbox" value="0"> Min</label>
+        </div>
+      </div>
+      <div class="field"><label>Link aplikasi absensi</label><input id="attendanceUrl" type="url" value="https://jadwal-mengajar-guru-mimu.edgeone.dev"></div>
+      <button class="primary" id="saveAttendanceButton" onclick="saveAttendanceSettings()">Simpan jadwal absensi</button>
+      <p style="margin-top:10px">Pengingat dikirim melalui email pada jam yang ditentukan. Tautan dibuka setelah diketuk; browser tidak dapat memaksa membuka halaman ketika HP terkunci atau aplikasi tertutup.</p>
+    </div>
+    <div class="section-head"><h3>Notifikasi</h3></div>
+    <div class="email-info"><p>Notifikasi dalam aplikasi aktif saat halaman terbuka.</p><p>Pengingat email diperiksa otomatis oleh Apps Script setiap 5 menit.</p><button class="primary" onclick="requestNotifications()">Aktifkan notifikasi browser</button></div>
+    <div class="section-head"><h3>Database</h3></div>
+    <div class="email-info">Data tersimpan di Google Sheets pribadi.<p>Zona waktu: Asia/Makassar (WITA)</p><button class="secondary" onclick="refreshData()">Sinkronkan data</button></div>
+    <div class="section-head"><h3>Informasi aplikasi</h3></div><div class="email-info">MY REMINDER<br>Versi 1.1<br>Personal Activity Manager</div>
+  </section>
+</div>
+
+<button class="add-floating" onclick="openForm()" aria-label="Tambah kegiatan">+</button>
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showPage('dashboard',this)"><span>⌂</span>Beranda</button>
+  <button class="nav-item" onclick="showPage('calendar',this)"><span>▦</span>Kalender</button>
+  <button class="nav-item" onclick="showPage('all',this)"><span>☷</span>Kegiatan</button>
+  <button class="nav-item" onclick="showPage('history',this)"><span>✓</span>Riwayat</button>
+  <button class="nav-item" onclick="showPage('settings',this)"><span>⚙</span>Pengaturan</button>
+</nav>
+
+<div class="modal" id="taskModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="formTitle">Tambah Kegiatan</h3><button class="close" onclick="closeForm()">✕</button></div>
+    <form id="taskForm" onsubmit="submitTask(event)">
+      <input type="hidden" id="taskId">
+      <div class="field"><label>Nama kegiatan *</label><input id="title" maxlength="150" placeholder="Contoh: Rapat dewan guru" required></div>
+      <div class="field"><label>Jadwal pengingat *</label>
+        <details class="day-picker" id="reminderDayPicker">
+          <summary id="reminderDaySummary">Pilih hari pengingat</summary>
+          <div class="day-options">
+            <label><input type="checkbox" id="selectAllDays"> Semua hari</label>
+            <label><input class="reminder-day" type="checkbox" value="1"> Senin</label>
+            <label><input class="reminder-day" type="checkbox" value="2"> Selasa</label>
+            <label><input class="reminder-day" type="checkbox" value="3"> Rabu</label>
+            <label><input class="reminder-day" type="checkbox" value="4"> Kamis</label>
+            <label><input class="reminder-day" type="checkbox" value="5"> Jumat</label>
+            <label><input class="reminder-day" type="checkbox" value="6"> Sabtu</label>
+            <label><input class="reminder-day" type="checkbox" value="0"> Minggu</label>
+          </div>
+        </details>
+      </div>
+      <div class="two-col">
+        <div class="field"><label>Jam pengingat pertama *</label><input id="reminderTime1" type="time" required></div>
+        <div class="field"><label>Jam pengingat kedua</label><input id="reminderTime2" type="time"></div>
+      </div>
+      <div class="field"><label>Prioritas</label><select id="priority"><option>Rendah</option><option selected>Sedang</option><option>Tinggi</option></select></div>
+      <div class="field"><label>Waktu pengingat tambahan sebelum jam pertama</label><select id="reminderMinutes"><option value="-1">Tidak ada pengingat tambahan</option><option value="0">Tepat pada jam pertama</option><option value="5">5 menit sebelumnya</option><option value="15" selected>15 menit sebelumnya</option><option value="30">30 menit sebelumnya</option><option value="60">1 jam sebelumnya</option><option value="1440">1 hari sebelumnya</option></select></div>
+      <div class="field"><label>Link yang dibuka saat pengingat (opsional)</label><input id="openUrl" type="url" maxlength="2000" placeholder="https://contoh.com/absensi"><small style="color:var(--muted)">Isi tautan website atau tautan aplikasi (deep link) jika didukung oleh HP.</small></div>
+      <div class="field"><label>Catatan tambahan</label><textarea id="notes" maxlength="2000" placeholder="Tuliskan informasi tambahan..."></textarea></div>
+      <div class="modal-footer"><button type="button" class="secondary" onclick="closeForm()">Batal</button><button type="submit" class="primary" id="saveButton">Simpan kegiatan</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  let tasks=[],currentMonth=new Date(),selectedDate=new Date(),reminderShown=new Set();
+  const $=id=>document.getElementById(id);
+
+  function localDateString(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+  function parseDate(v){return new Date(v);}
+  function dateLabel(v,withTime=true){
+    const d=parseDate(v);if(isNaN(d))return v;
+    return new Intl.DateTimeFormat('id-ID',{day:'numeric',month:'long',year:'numeric',...(withTime?{hour:'2-digit',minute:'2-digit'}:{})}).format(d);
+  }
+  function showToast(message){const el=$('toast');el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3200);}
+  function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  function escapeAttr(v){return escapeHtml(v);}
+  function loadData(){
+    google.script.run.withSuccessHandler(data=>{
+      tasks=data.tasks||[];$('ownerEmail').textContent=data.email||'-';if(data.attendance)fillAttendanceSettings(data.attendance);renderAllPages();checkInAppReminders();
+    }).withFailureHandler(err=>showToast(err.message||'Gagal mengambil data.')).getAppData();
+  }
+  function fillAttendanceSettings(a){
+    $('attendanceEnabled').checked=!!a.enabled;$('clockIn').value=a.clockIn||'07:00';$('clockOut').value=a.clockOut||'13:00';$('attendanceUrl').value=a.url||'https://jadwal-mengajar-guru-mimu.edgeone.dev';
+    document.querySelectorAll('.attendance-day').forEach(el=>el.checked=(a.days||[]).includes(Number(el.value)));
+  }
+  function saveAttendanceSettings(){
+    const btn=$('saveAttendanceButton');btn.disabled=true;btn.textContent='Menyimpan...';
+    const data={enabled:$('attendanceEnabled').checked,clockIn:$('clockIn').value,clockOut:$('clockOut').value,url:$('attendanceUrl').value.trim(),days:[...document.querySelectorAll('.attendance-day:checked')].map(el=>Number(el.value))};
+    google.script.run.withSuccessHandler(r=>{btn.disabled=false;btn.textContent='Simpan jadwal absensi';fillAttendanceSettings(r.attendance);showToast('Jadwal absensi berhasil disimpan.');}).withFailureHandler(err=>{btn.disabled=false;btn.textContent='Simpan jadwal absensi';showToast(err.message||'Gagal menyimpan jadwal.');}).saveAttendanceSettings(data);
+  }
+  function refreshData(){showToast('Menyinkronkan data...');loadData();}
+  function updateGreeting(){
+    const h=new Date().getHours();$('greeting').textContent=h<11?'Selamat pagi!':h<15?'Selamat siang!':h<18?'Selamat sore!':'Selamat malam!';
+    $('todayText').textContent=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+  }
+  function sortedTasks(list){return [...list].sort((a,b)=>(a.reminderTime1||'').localeCompare(b.reminderTime1||''));}
+  const dayNames=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  function selectedReminderDays(){return [...document.querySelectorAll('.reminder-day:checked')].map(x=>Number(x.value));}
+  function syncReminderDayPicker(){const selected=selectedReminderDays();$('selectAllDays').checked=selected.length===7;$('reminderDaySummary').textContent=selected.length===7?'Setiap hari':selected.length?selected.sort((a,b)=>a-b).map(d=>dayNames[d]).join(', '):'Pilih hari pengingat';}
+  function renderAllPages(){renderDashboard();renderAll();renderHistory();renderCalendar();updateGreeting();}
+  function emptyBox(msg){return `<div class="empty">${escapeHtml(msg)}</div>`;}
+  function taskCard(t){
+    const done=t.status==='SELESAI',id=escapeAttr(t.id);
+    return `<article class="task ${done?'done':''}">
+      <button class="task-check ${done?'done':''}" onclick="toggleTask('${id}')" aria-label="Tandai selesai">${done?'✓':''}</button>
+      <div class="task-info"><h4>${escapeHtml(t.title)}</h4><p>▦ ${escapeHtml((t.reminderDays||[]).slice().sort((a,b)=>a-b).map(d=>dayNames[d]).join(', '))} · Pengingat: ${escapeHtml(t.reminderTime1||'-')}${t.reminderTime2?' dan '+escapeHtml(t.reminderTime2):''}</p>
+      <span class="tag priority-${escapeAttr((t.priority||'Sedang').toLowerCase())}">${escapeHtml(t.priority||'Sedang')}</span>
+      ${t.notes?`<p>${escapeHtml(t.notes)}</p>`:''}
+      ${t.openUrl?`<p><a class="tag" href="${escapeAttr(t.openUrl)}" target="_blank" rel="noopener noreferrer">↗ Buka tautan</a></p>`:''}</div>
+      <div class="task-actions"><button onclick="editTask('${id}')">✎</button><button onclick="removeTask('${id}')">⌫</button></div>
+    </article>`;
+  }
+  function renderDashboard(){
+    const now=new Date(),today=localDateString(now),pending=tasks.filter(t=>t.status==='BELUM'),done=tasks.filter(t=>t.status==='SELESAI');
+    $('totalCount').textContent=tasks.length;$('pendingCount').textContent=pending.length;$('doneCount').textContent=done.length;
+    const todayDay=now.getDay();
+    const todayList=sortedTasks(pending.filter(t=>(t.reminderDays||[]).includes(todayDay)));
+    const upcoming=sortedTasks(pending).slice(0,5);
+    $('todayTasks').innerHTML=todayList.length?todayList.map(taskCard).join(''):emptyBox('Tidak ada kegiatan hari ini.');
+    $('upcomingTasks').innerHTML=upcoming.length?upcoming.map(taskCard).join(''):emptyBox('Belum ada kegiatan mendatang.');
+  }
+  function renderAll(){
+    const q=($('searchInput')?.value||'').toLowerCase();
+    const list=sortedTasks(tasks.filter(t=>t.title.toLowerCase().includes(q)));
+    $('allTasks').innerHTML=list.length?list.map(taskCard).join(''):emptyBox('Belum ada kegiatan.');
+  }
+  function renderHistory(){
+    const list=sortedTasks(tasks.filter(t=>t.status==='SELESAI')).reverse();
+    $('historyTasks').innerHTML=list.length?list.map(taskCard).join(''):emptyBox('Belum ada riwayat kegiatan.');
+  }
+  function openForm(t=null){
+    $('taskForm').reset();$('taskId').value=t?t.id:'';
+    $('formTitle').textContent=t?'Edit Kegiatan':'Tambah Kegiatan';
+    $('title').value=t?t.title:'';
+    document.querySelectorAll('.reminder-day').forEach(x=>x.checked=t?(t.reminderDays||[]).includes(Number(x.value)):false);$('selectAllDays').checked=false;syncReminderDayPicker();
+    $('reminderTime1').value=t?(t.reminderTime1||''):'08:00';$('reminderTime2').value=t?(t.reminderTime2||''):'';$('priority').value=t?t.priority:'Sedang';
+    $('reminderMinutes').value=t?String(t.reminderMinutes):'15';$('notes').value=t?t.notes:'';$('openUrl').value=t?(t.openUrl||''):'';
+    $('taskModal').classList.add('show');
+  }
+  function closeForm(){$('taskModal').classList.remove('show');}
+  function editTask(id){const t=tasks.find(x=>x.id===id);if(t)openForm(t);}
+  function submitTask(e){
+    e.preventDefault();const btn=$('saveButton');btn.disabled=true;btn.textContent='Menyimpan...';
+    const data={id:$('taskId').value,title:$('title').value,reminderDays:selectedReminderDays(),reminderTime1:$('reminderTime1').value,reminderTime2:$('reminderTime2').value,priority:$('priority').value,reminderMinutes:Number($('reminderMinutes').value),notes:$('notes').value,openUrl:$('openUrl').value.trim()};
+    google.script.run.withSuccessHandler(()=>{
+      btn.disabled=false;btn.textContent='Simpan kegiatan';closeForm();showToast('Kegiatan berhasil disimpan.');loadData();
+    }).withFailureHandler(err=>{
+      btn.disabled=false;btn.textContent='Simpan kegiatan';showToast(err.message||'Gagal menyimpan.');
+    }).saveTask(data);
+  }
+  function toggleTask(id){
+    google.script.run.withSuccessHandler(()=>{showToast('Status kegiatan diperbarui.');loadData();})
+      .withFailureHandler(err=>showToast(err.message||'Gagal memperbarui status.')).toggleTask(id);
+  }
+  function removeTask(id){
+    if(!confirm('Yakin ingin menghapus kegiatan ini?'))return;
+    google.script.run.withSuccessHandler(()=>{showToast('Kegiatan berhasil dihapus.');loadData();})
+      .withFailureHandler(err=>showToast(err.message||'Gagal menghapus.')).deleteTask(id);
+  }
+  function showPage(page,button=null){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(page).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    if(button)button.classList.add('active');
+    else document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')?.includes("'"+page+"'"))n.classList.add('active');});
+    if(page==='calendar')renderCalendar();if(page==='all')renderAll();window.scrollTo({top:0,behavior:'smooth'});
+  }
+  const monthNames=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  function changeMonth(n){currentMonth.setMonth(currentMonth.getMonth()+n);renderCalendar();}
+  function renderCalendar(){
+    const y=currentMonth.getFullYear(),m=currentMonth.getMonth();$('monthTitle').textContent=monthNames[m]+' '+y;
+    const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+    let html=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d=>`<div class="day-name">${d}</div>`).join('');
+    for(let i=0;i<first;i++)html+='<div></div>';
+    for(let day=1;day<=days;day++){
+      const d=new Date(y,m,day),key=localDateString(d),has=tasks.some(t=>(t.reminderDays||[]).includes(d.getDay()));
+      html+=`<div class="${has?'has-task':''} ${key===localDateString(new Date())?'today':''} ${key===localDateString(selectedDate)?'selected':''}" onclick="selectCalendarDate(${y},${m},${day})">${day}</div>`;
+    }
+    $('calendarGrid').innerHTML=html;renderCalendarTasks();
+  }
+  function selectCalendarDate(y,m,d){selectedDate=new Date(y,m,d);renderCalendar();}
+  function renderCalendarTasks(){
+    const key=localDateString(selectedDate);$('selectedDateTitle').textContent='Jadwal '+dayNames[selectedDate.getDay()];
+    const list=sortedTasks(tasks.filter(t=>(t.reminderDays||[]).includes(selectedDate.getDay())));
+    $('calendarTasks').innerHTML=list.length?list.map(taskCard).join(''):emptyBox('Tidak ada agenda pada tanggal ini.');
+  }
+  function updateNotificationBell(){
+    const bell=$('notificationBell');
+    if(!bell)return;
+    if(!('Notification' in window)){
+      bell.title='Browser tidak mendukung notifikasi';
+      bell.style.opacity='.55';
+      return;
+    }
+    const permission=Notification.permission;
+    bell.title=permission==='granted'?'Notifikasi aktif':'Aktifkan notifikasi';
+    bell.style.borderColor=permission==='granted'?'#34d399':'var(--border)';
+    bell.style.boxShadow=permission==='granted'?'0 0 0 2px #34d39933':'none';
+  }
+  async function requestNotifications(){
+    if(!('Notification' in window)){
+      showToast('Browser ini tidak mendukung notifikasi.');
+      return;
+    }
+    if(!window.isSecureContext){
+      showToast('Notifikasi memerlukan koneksi HTTPS.');
+      return;
+    }
+    try{
+      let permission=Notification.permission;
+      if(permission==='default') permission=await Notification.requestPermission();
+      updateNotificationBell();
+      if(permission==='granted'){
+        showToast('Notifikasi berhasil diaktifkan!');
+        const testNotice=new Notification('MY REMINDER',{body:'Notifikasi berhasil diaktifkan. Pengingat akan muncul di layar saat waktunya tiba.',tag:'my-reminder-permission-test'});
+        testNotice.onclick=()=>{window.focus();testNotice.close();};
+      }else if(permission==='denied'){
+        showToast('Izin notifikasi diblokir. Ubah izin situs di pengaturan browser.');
+      }else{
+        showToast('Izin notifikasi belum diberikan.');
+      }
+    }catch(err){
+      showToast('Notifikasi gagal diaktifkan: '+(err.message||'periksa izin browser.'));
+    }
+  }
+  function minuteOffset(time,delta){const [h,m]=time.split(':').map(Number);const d=new Date(2000,0,1,h,m+delta);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function checkInAppReminders(){
+    const now=Date.now();
+    tasks.forEach(t=>{
+      if(t.status!=='BELUM')return;
+      const nowDate=new Date(),day=localDateString(nowDate);
+      if(!(t.reminderDays||[]).includes(nowDate.getDay()))return;
+      const alarms=[];
+      if(t.reminderTime1) alarms.push({time:new Date(day+'T'+t.reminderTime1+':00'),key:'jam1'});
+      if(t.reminderTime2) alarms.push({time:new Date(day+'T'+t.reminderTime2+':00'),key:'jam2'});
+      if(t.reminderMinutes>=0&&t.reminderTime1){const extra=new Date(day+'T'+t.reminderTime1+':00');extra.setMinutes(extra.getMinutes()-Number(t.reminderMinutes));alarms.push({time:extra,key:'tambahan'});}
+      alarms.forEach(alarm=>{
+        const key=t.id+'-'+day+'-'+alarm.key;
+        const due=alarm.time.getTime();
+        if(now>=due&&now<due+60000&&!reminderShown.has(key)){
+          reminderShown.add(key);showToast('Pengingat: '+t.title);
+          if('Notification'in window&&Notification.permission==='granted'){
+            const tm=String(alarm.time.getHours()).padStart(2,'0')+':'+String(alarm.time.getMinutes()).padStart(2,'0');
+            const notice=new Notification('MY REMINDER',{body:t.title+' — '+tm+(t.openUrl?'\nKetuk notifikasi untuk membuka tautan.':''),tag:'reminder-'+key});
+            if(t.openUrl){notice.onclick=()=>{window.focus();window.open(t.openUrl,'_blank','noopener');notice.close();};}
+          }
+        }
+      });
+    });
+  }
+  document.querySelectorAll('.reminder-day').forEach(x=>x.addEventListener('change',syncReminderDayPicker));
+  $('selectAllDays').addEventListener('change',e=>{document.querySelectorAll('.reminder-day').forEach(x=>x.checked=e.target.checked);syncReminderDayPicker();});
+  function init(){updateGreeting();updateNotificationBell();loadData();setInterval(loadData,60000);setInterval(checkInAppReminders,15000);setInterval(updateGreeting,60000);}
+  document.addEventListener('visibilitychange',updateNotificationBell);
+  init();
+</script>
+</body>
+</html>
